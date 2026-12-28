@@ -261,6 +261,8 @@ status-saved = Saved to { $path }
 status-save-failed = Save failed: { $error }
 status-loaded = Loaded save as { $seat }
 status-loaded-other-seat = Loaded save as { $seat } (saved seat was { $saved })
+# Another seat drew: which tile stays its secret.
+status-drew = { $seat } drew a tile
 status-match-started = Match started (pause menu to save)
 status-replay = Replay: { $title }
 status-enter-scenario-path = Enter a scenario file path

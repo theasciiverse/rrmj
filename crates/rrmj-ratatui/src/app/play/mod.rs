@@ -404,10 +404,23 @@ impl App {
             self.finalize_finished_match();
         }
         for event in events {
-            self.status = describe_event(event, self.names());
+            self.status = self.describe_for_player(event);
+            tracing::info!("{}", self.status);
             if let GameEvent::HandStarted { dealer, .. } | GameEvent::Dealt { dealer } = event {
                 self.dealer = *dealer;
             }
+        }
+    }
+    /// `event` as the player may know it: what another seat draws stays its secret.
+    fn describe_for_player(&self, event: &GameEvent) -> String {
+        let shown = self.session.as_ref().map(Match::human_seat);
+        match event {
+            GameEvent::Drawn { seat, .. } | GameEvent::RinshanDrawn { seat, .. }
+                if shown != Some(*seat) =>
+            {
+                t!("status-drew", seat = self.names().name(*seat))
+            }
+            _ => describe_event(event, self.names()),
         }
     }
     pub(super) fn is_human_turn(&self) -> bool {

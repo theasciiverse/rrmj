@@ -108,6 +108,25 @@ fn the_final_scores_wait_for_the_last_hand_result() {
     assert_eq!(app.screen, Screen::MainMenu);
 }
 
+/// The status line named every tile the other seats drew.
+#[test]
+fn only_the_players_own_draw_is_named() {
+    use rrmj_core::tile::Tile;
+
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = app_with_match(dir.path());
+    let tile = Tile::man(3);
+    app.on_game_events(&[GameEvent::Drawn { seat: 0, tile }]);
+    assert_eq!(app.status, "East (You) drew 3m");
+    for hidden in [
+        GameEvent::Drawn { seat: 2, tile },
+        GameEvent::RinshanDrawn { seat: 2, tile },
+    ] {
+        app.on_game_events(&[hidden]);
+        assert_eq!(app.status, "West (Across) drew a tile");
+    }
+}
+
 /// In the second hand the seat after the first dealer deals: it is East now.
 #[test]
 fn the_seats_are_named_by_the_hand_being_played() {
@@ -118,7 +137,7 @@ fn the_seats_are_named_by_the_hand_being_played() {
     let mut app = app_with_match(dir.path());
     let tile = Tile::man(3);
     app.on_game_events(&[GameEvent::Drawn { seat: 1, tile }]);
-    assert_eq!(app.status, "South (Right) drew 3m");
+    assert_eq!(app.status, "South (Right) drew a tile");
     app.on_game_events(&[
         GameEvent::ExhaustiveDraw {
             deltas: [-3000, 1000, 1000, 1000],
@@ -132,7 +151,7 @@ fn the_seats_are_named_by_the_hand_being_played() {
         },
         GameEvent::Drawn { seat: 1, tile },
     ]);
-    assert_eq!(app.status, "East (Right) drew 3m");
+    assert_eq!(app.status, "East (Right) drew a tile");
     let Some(Overlay::HandResult(result)) = &app.overlay else {
         panic!("the hand ended");
     };
