@@ -29,7 +29,11 @@ impl Assets {
     pub fn find(named: Option<&Path>) -> Result<Self, Error> {
         match named {
             Some(dir) => Self::open(dir),
-            None => Self::beside(&std::env::current_exe().map_err(Error::NoProgram)?),
+            None => {
+                let program = std::env::current_exe().map_err(Error::NoProgram)?;
+                // macOS gives the link the program was started by, not the program.
+                Self::beside(&program.canonicalize().unwrap_or(program))
+            }
         }
     }
 
