@@ -83,7 +83,7 @@ Tenhou and chiihou share one catalog row. They are yakuman, so no other yaku is 
 
 | Yaku | Han (closed / open) | Notes |
 |------|---------------------|-------|
-| Tanyao | 1 / 1 | All simples (2–8); honors allowed in open form |
+| Tanyao | 1 / 1 | All simples (2–8), no terminals or honors, closed or open |
 | Pinfu | 1 / — | Menzen, four sequences, pair wait on a non-yakuhai pair, ryanmen wait |
 | Yakuhai | 1 / 1 each | Triplet or kan of a dragon, the seat wind, or the round wind. Counted once per value: two dragon triplets are 2 han, a triplet of a wind that is both seat and round wind (double wind) is 2 han. A pair is never yakuhai |
 | Chiitoitsu | 2 / — | Seven different pairs |
@@ -223,8 +223,8 @@ Each opponent pays their share plus honba × 100. Riichi sticks go to the winner
 
 | Hand | Ko ron | Oya ron | Ko tsumo (from 3 opponents) | Oya tsumo |
 |------|--------|---------|-------------------------------|-----------|
-| 1 han 30 fu | 1,000 | 1,500 | 1,000 total | 3,000 total |
-| 2 han 30 fu | 2,000 | 2,900 | 2,000 total | 6,000 total |
+| 1 han 30 fu | 1,000 | 1,500 | 1,100 total | 1,500 total |
+| 2 han 30 fu | 2,000 | 2,900 | 2,000 total | 3,000 total |
 | Mangan (5 han) | 8,000 | 12,000 | 8,000 total | 12,000 total |
 | Haneman (6 han) | 12,000 | 18,000 | 12,000 total | 18,000 total |
 | Yakuman (13 han) | 32,000 | 48,000 | 32,000 total | 48,000 total |

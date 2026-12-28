@@ -13,7 +13,7 @@ legend = [
     "Legend: (han) name  [C] menzen only  [−] open −1 han  [*] yakuman",
     "● yaku row   ex: example combination (tile labels match in-game)",
 ]
-footer = "Full rules: docs/RULES.md in the repository."
+footer = "Full rules: RULES.md, beside the game."
 
 [[section]]
 title = "CLOSED HAND REQUIRED"
@@ -38,7 +38,7 @@ han = "1"
 name = "Pinfu"
 tags = "[C]"
 note = "Four sequences; ryanmen wait; non-yakuhai pair"
-example = "2m3m4m 5p6p7p 3s4s5s 8s8s  → wait 2s or 5s"
+example = "2m3m4m 5p6p7p 6m7m8m 3s4s 8s8s  → wait 2s or 5s"
 
 [[section.yaku]]
 han = "1"
@@ -124,8 +124,7 @@ tone = "pattern"
 [[section.yaku]]
 han = "1"
 name = "Tanyao"
-tags = "[−]"
-note = "All simples (2–8); honors ok when open"
+note = "All simples (2–8), no honors; may be open"
 example = "2m3m4m 5p6p7p 3s4s5s 6s7s8s 2p2p"
 
 [[section.yaku]]
@@ -160,7 +159,7 @@ han = "3/2"
 name = "Junchan"
 tags = "[−]"
 note = "Every set + pair has 1 or 9 (no honors)"
-example = "1m2m3m 9p9p9p 1s2s3s 7m8m9m 5m5m"
+example = "1m2m3m 9p9p9p 1s2s3s 7m8m9m 1p1p"
 
 [[section]]
 title = "PATTERN — TRIPLETS & FLUSHES"
@@ -333,7 +332,7 @@ head = "        │ Seq │ Simple triplet │ Term/honor triplet"
 rows = [
     " Open   │  0  │       2        │        4",
     " Closed │  0  │       4        │        8",
-    " Kan fu = 4× open triplet fu for that tile",
+    " Kan fu = 4× the triplet fu for that tile, open or closed",
 ]
 
 [[section.part]]
