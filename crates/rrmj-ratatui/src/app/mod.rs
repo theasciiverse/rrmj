@@ -360,6 +360,7 @@ impl ui::Screen for App {
             return Flow::Quit;
         }
         self.now = now;
+        tracing::debug!(?key, "key");
         let handled = self.handle_key(KeyEvent::new(key.code, key.modifiers));
         self.report_error(handled);
         if self.quit {

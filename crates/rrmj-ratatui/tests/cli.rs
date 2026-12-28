@@ -121,6 +121,22 @@ fn nothing_is_logged_to_the_terminal() {
 }
 
 #[test]
+fn log_level_logs_the_session_to_stderr_when_it_is_no_terminal() {
+    let home = tempfile::tempdir().unwrap();
+    let assets = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets");
+    let o = Command::new(env!("CARGO_BIN_EXE_rrmj-ratatui"))
+        .args(["--assets", assets])
+        .env_clear()
+        .env("HOME", home.path())
+        .env("LOG_LEVEL", "debug")
+        .stdin(Stdio::null())
+        .output()
+        .expect("rrmj-ratatui runs");
+    let err = stderr(&o);
+    assert!(err.contains("DEBUG") && err.contains("starting"), "{err}");
+}
+
+#[test]
 fn the_log_goes_to_the_file_named() {
     let home = tempfile::tempdir().unwrap();
     write_default(home.path(), "config.toml", "log_level = \"debug\"\n");
