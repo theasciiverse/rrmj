@@ -7,7 +7,7 @@
 # beside it in assets/. Rust is pinned. Linux builds are
 # static musl, built on a runner of each architecture.
 
-# Runs on a tag.
+# Runs on a tag, or by hand for a tag that exists.
 
 name: asciiverse-release
 
