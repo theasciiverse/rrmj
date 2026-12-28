@@ -11,7 +11,7 @@ mod tests;
 #[derive(Debug, Parser)]
 #[command(name = "rrmj-ratatui", about = "Riichi mahjong in a terminal", version = rrmj_core::VERSION)]
 pub struct Cli {
-    /// The config file, which must exist [default: $XDG_CONFIG_HOME/rrmj/config.toml, if
+    /// The config file, which must exist [default: $XDG_STATE_HOME/rrmj/config.toml, if
     /// it exists].
     #[arg(long, value_name = "PATH")]
     pub config: Option<PathBuf>,
@@ -24,7 +24,7 @@ pub struct Cli {
     #[arg(long, value_name = "DIR")]
     pub assets: Option<PathBuf>,
 
-    /// The keybinds file, which must exist [default: $XDG_CONFIG_HOME/rrmj/keybinds.toml,
+    /// The keybinds file, which must exist [default: $XDG_STATE_HOME/rrmj/keybinds.toml,
     /// if it exists].
     #[arg(long, value_name = "PATH")]
     pub keybinds: Option<PathBuf>,

@@ -1,8 +1,8 @@
 # rrmj TUI — example configuration
 #
 # Copy to your config directory (defaults shown below) and edit as needed:
-#   $XDG_CONFIG_HOME/rrmj/config.toml
-#   ~/.config/rrmj/config.toml
+#   $XDG_STATE_HOME/rrmj/config.toml
+#   ~/.local/state/rrmj/config.toml
 #
 # Override path at launch (the file must exist), or use no file at all:
 #   rrmj-ratatui --config /path/to/config.toml
@@ -28,7 +28,7 @@ language = "en"
 #   "default"        — dark terminal palette (green accent, cyan borders)
 #   "high-contrast"  — bold white-on-black emphasis; motion over hue shifts
 #
-# Custom theme files under $XDG_CONFIG_HOME/rrmj/themes/<name>.toml are
+# Custom theme files under $XDG_STATE_HOME/rrmj/themes/<name>.toml are
 # planned but not loaded in v0.1; unknown names fall back to "default".
 theme = "default"
 
@@ -90,7 +90,7 @@ response_timer_ms = 5000
 # ---------------------------------------------------------------------------
 # recordings_dir — saves and replays (optional)
 # ---------------------------------------------------------------------------
-# Default: $XDG_DATA_HOME/rrmj/recordings/ (or ~/.local/share/rrmj/recordings/)
+# Default: $XDG_STATE_HOME/rrmj/recordings/ (or ~/.local/state/rrmj/recordings/)
 #
 # In-progress saves (pause menu → Save game) and finished replays (written once
 # at match end) share this directory. Load game lists game_status = in_progress;
@@ -103,7 +103,7 @@ response_timer_ms = 5000
 # ---------------------------------------------------------------------------
 # scenarios_dir — community scenario packs (optional)
 # ---------------------------------------------------------------------------
-# Default: $XDG_DATA_HOME/rrmj/scenarios/ (or ~/.local/share/rrmj/scenarios/)
+# Default: $XDG_STATE_HOME/rrmj/scenarios/ (or ~/.local/state/rrmj/scenarios/)
 #
 # Player scenarios live here — not the same as repo examples/scenarios (debug/CI).
 # Copy or symlink JSON packs into this directory, or press i in Scenarios to import.

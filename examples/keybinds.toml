@@ -1,8 +1,8 @@
 # rrmj TUI — example keybind map
 #
 # Copy to your config directory:
-#   $XDG_CONFIG_HOME/rrmj/keybinds.toml
-#   ~/.config/rrmj/keybinds.toml
+#   $XDG_STATE_HOME/rrmj/keybinds.toml
+#   ~/.local/state/rrmj/keybinds.toml
 #
 # Override path at launch:
 #   rrmj-ratatui --keybinds /path/to/keybinds.toml

@@ -1,5 +1,5 @@
-//! Where files live by default: `$XDG_CONFIG_HOME/rrmj` (or `~/.config/rrmj`) and
-//! `$XDG_DATA_HOME/rrmj` (or `~/.local/share/rrmj`), shared by every rrmj frontend.
+//! Where files live by default: settings, saves, replays and scenarios all in
+//! `$XDG_STATE_HOME/rrmj` (or `~/.local/state/rrmj`, on Windows `%LOCALAPPDATA%\rrmj`).
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -35,40 +35,35 @@ impl Locations {
         }
     }
 
-    /// The locations under `$XDG_CONFIG_HOME/rrmj` (or `~/.config/rrmj`) and
-    /// `$XDG_DATA_HOME/rrmj` (or `~/.local/share/rrmj`).
+    /// Everything in one folder: `$XDG_STATE_HOME/rrmj` (or `~/.local/state/rrmj`, on
+    /// Windows `%LOCALAPPDATA%\rrmj`).
     pub fn from_env() -> Self {
+        let state = state_dir(|name| std::env::var_os(name), cfg!(windows));
         Self {
-            home: std::env::var_os("HOME").map(PathBuf::from),
-            ..Self::in_dirs(&config_dir(), &data_dir())
+            home: home(|name| std::env::var_os(name)),
+            ..Self::in_dirs(&state, &state)
         }
     }
 }
 
-/// `$XDG_CONFIG_HOME/rrmj` or `~/.config/rrmj`.
-fn config_dir() -> PathBuf {
-    base_dir(std::env::var_os("XDG_CONFIG_HOME"), || {
-        home().join(".config")
-    })
-}
-
-/// `$XDG_DATA_HOME/rrmj` or `~/.local/share/rrmj`.
-fn data_dir() -> PathBuf {
-    base_dir(std::env::var_os("XDG_DATA_HOME"), || {
-        home().join(".local").join("share")
-    })
-}
-
-/// `rrmj` in the directory a variable names, or else in `default`. The XDG specification
-/// has an empty or relative value ignored: it would move with the working directory.
-fn base_dir(named: Option<OsString>, default: impl FnOnce() -> PathBuf) -> PathBuf {
-    named
-        .map(PathBuf::from)
-        .filter(|dir| dir.is_absolute())
-        .unwrap_or_else(default)
+/// The state folder, from the environment `var` reads. The XDG specification has an empty
+/// or relative value ignored: it would move with the working directory.
+fn state_dir(var: impl Fn(&str) -> Option<OsString>, windows: bool) -> PathBuf {
+    let absolute = |name| var(name).map(PathBuf::from).filter(|dir| dir.is_absolute());
+    absolute("XDG_STATE_HOME")
+        .or_else(|| windows.then(|| absolute("LOCALAPPDATA")).flatten())
+        .unwrap_or_else(|| {
+            home(&var)
+                .unwrap_or_else(|| PathBuf::from("."))
+                .join(".local")
+                .join("state")
+        })
         .join("rrmj")
 }
 
-fn home() -> PathBuf {
-    std::env::var_os("HOME").map_or_else(|| PathBuf::from("."), PathBuf::from)
+/// The home directory: `HOME`, or what Windows calls it.
+fn home(var: impl Fn(&str) -> Option<OsString>) -> Option<PathBuf> {
+    var("HOME")
+        .or_else(|| var("USERPROFILE"))
+        .map(PathBuf::from)
 }

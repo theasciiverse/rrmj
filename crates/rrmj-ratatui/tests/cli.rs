@@ -29,9 +29,9 @@ fn stderr(o: &Output) -> String {
     String::from_utf8(o.stderr.clone()).unwrap()
 }
 
-/// Writes `text` to `home/.config/rrmj/<name>`, the default location.
+/// Writes `text` to `home/.local/state/rrmj/<name>`, the default location.
 fn write_default(home: &Path, name: &str, text: &str) {
-    let dir = home.join(".config/rrmj");
+    let dir = home.join(".local/state/rrmj");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join(name), text).unwrap();
 }
@@ -58,7 +58,7 @@ fn a_typo_in_the_default_config_names_the_file_line_and_key() {
     let err = stderr(&o);
     assert!(err.starts_with("error: "), "{err}");
     assert!(
-        err.contains(".config/rrmj/config.toml: line 2: unknown field `palette`"),
+        err.contains(".local/state/rrmj/config.toml: line 2: unknown field `palette`"),
         "{err}"
     );
     assert_eq!(err.lines().count(), 1, "{err}");
