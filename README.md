@@ -1,5 +1,9 @@
 # rrmj
 
+> This branch is the Asciiverse packaging of the terminal game. It keeps all its files in
+> `$XDG_STATE_HOME/rrmj`; [PATCHES.md](PATCHES.md) lists every change. The text below is
+> upstream's.
+
 Riichi mahjong in Rust: a rules engine, a terminal game (`rrmj-ratatui`), and a Bevy GUI
 (`rrmj-bevy`) against CPU opponents with shared saves, replays, scenarios, hand
 recommendations, a rules cheatsheet, and customizable asset packs.

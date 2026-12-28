@@ -1,0 +1,105 @@
+# Builds rrmj for the Asciiverse catalog: one archive per target, named
+# rrmj-<target>.tar.gz (Linux, macOS) or .zip (Windows), plus a SHA256SUMS file,
+# attached to a GitHub release (hub/catalog/SCHEMA.md, release.source = "github").
+#
+# Tags look like v0.1.0-av.1: upstream's version, then our packaging release.
+# Only the terminal game (crate rrmj-ratatui), named rrmj, with the texts it reads
+# beside it in assets/. Rust is pinned. Linux builds are
+# static musl, built on a runner of each architecture.
+
+# Runs on a tag.
+
+name: asciiverse-release
+
+on:
+  push:
+    tags: ["*-av.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "existing tag to build and release"
+        required: true
+
+env:
+  ID: rrmj
+  CRATE: rrmj-ratatui
+  TAG: ${{ inputs.tag || github.ref_name }}
+  RUST: "1.93.1"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-musl, runner: ubuntu-24.04 }
+          - { target: aarch64-unknown-linux-musl, runner: ubuntu-24.04-arm }
+          - { target: aarch64-apple-darwin, runner: macos-15 }
+          - { target: x86_64-apple-darwin, runner: macos-15-intel }
+          - { target: x86_64-pc-windows-msvc, runner: windows-2022 }
+          - { target: aarch64-pc-windows-msvc, runner: windows-2022 }
+    runs-on: ${{ matrix.runner }}
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Build
+        shell: bash
+        run: |
+          rustup toolchain install "$RUST" --profile minimal
+          rustup default "$RUST"
+          rustup target add ${{ matrix.target }}
+          export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$HOME=/build"
+          cargo build --release --locked -p $CRATE --target ${{ matrix.target }}
+      - name: Test
+        if: startsWith(matrix.target, 'x86_64-unknown-linux')
+        run: cargo test --release --locked -p rrmj-core -p rrmj-app -p rrmj-i18n -p rrmj-assets -p rrmj-ratatui-ui -p rrmj-ratatui
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p dist stage
+          cp LICENSE PATCHES.md asciiverse/README.md docs/RULES.md stage/
+          mkdir stage/assets stage/examples
+          cp -r assets/cheatsheet assets/locales stage/assets/
+          rm stage/assets/locales/en/bevy.ftl
+          cp examples/config.toml examples/keybinds.toml stage/examples/
+          if [ "${{ runner.os }}" = Windows ]; then
+            cp target/${{ matrix.target }}/release/$CRATE.exe stage/$ID.exe
+            (cd stage && 7z a -tzip "../dist/$ID-${{ matrix.target }}.zip" .)
+          else
+            cp target/${{ matrix.target }}/release/$CRATE stage/$ID
+            strip stage/$ID
+            file stage/$ID
+            [ "${{ runner.os }}" = Linux ] && { ldd stage/$ID || true; }
+            tar -czf "dist/$ID-${{ matrix.target }}.tar.gz" -C stage .
+          fi
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+
+  release:
+    needs: [build]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "rrmj $TAG" \
+                 --notes "rrmj ${TAG%%-av.*} by Gigas002 (github.com/Gigas002/rrmj), built for the Asciiverse catalog for Linux, macOS and Windows. GPL-3.0. Changes: see PATCHES.md."
+          gh release upload "$TAG" dist/* -R "$GITHUB_REPOSITORY" --clobber
